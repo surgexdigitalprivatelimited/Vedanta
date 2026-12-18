@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Vedanta Events — Crafting Timeless Celebrations",
+  "short_name": "Vedanta Events",
+  "description": "Thoughtfully imagined celebrations, made to be remembered.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "categories": ["lifestyle", "events"],
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
