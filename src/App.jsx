@@ -197,6 +197,36 @@ const experiences = [
   },
 ]
 
+const heroSlides = [
+  {
+    eyebrow: 'YOUR MOMENT, BEAUTIFULLY IMAGINED',
+    heading: 'Make room for',
+    accent: 'wonder.',
+    copy: 'Thoughtful celebrations with all the little details that make them feel like you.',
+    image: 'photo-1519741497674-611481863552',
+    alt: 'A beautifully styled wedding celebration surrounded by flowers',
+    caption: 'A celebration made entirely yours',
+  },
+  {
+    eyebrow: 'THE GOOD THINGS ARE WORTH GATHERING FOR',
+    heading: 'Here for the',
+    accent: 'big yes.',
+    copy: 'From the first idea to the last dance, we bring your most meaningful days to life.',
+    image: 'photo-1519225421980-715cb0215aed',
+    alt: 'A romantic outdoor wedding reception at golden hour',
+    caption: 'A day to hold on to',
+  },
+  {
+    eyebrow: 'LITTLE DETAILS. BIG FEELING.',
+    heading: 'Let joy take',
+    accent: 'the lead.',
+    copy: 'Personal, polished, and made for the people you love most. That is a Vedanta gathering.',
+    image: 'photo-1464366400600-7168b8af9bc3',
+    alt: 'An intimate candlelit dinner table with beautiful floral details',
+    caption: 'The art of being together',
+  },
+]
+
 function ExperienceBackground({ experience, index, progress }) {
   const start = index / experiences.length
   const end = (index + 1) / experiences.length
@@ -361,6 +391,7 @@ function OfflineGame({ onContinue }) {
 
 function App() {
   const [activeFilter, setActiveFilter] = useState('All')
+  const [activeHero, setActiveHero] = useState(0)
   const [selectedImage, setSelectedImage] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [headerCompact, setHeaderCompact] = useState(false)
@@ -397,6 +428,13 @@ function App() {
       window.cancelAnimationFrame(frameId)
       lenis.destroy()
     }
+  }, [])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveHero((current) => (current + 1) % heroSlides.length)
+    }, 6500)
+    return () => window.clearInterval(timer)
   }, [])
 
   useEffect(() => {
@@ -480,6 +518,10 @@ function App() {
     setSelectedImage(portfolio[(index + direction + portfolio.length) % portfolio.length])
   }
 
+  const navigateHero = (direction) => {
+    setActiveHero((current) => (current + direction + heroSlides.length) % heroSlides.length)
+  }
+
   const handleInquiry = (event) => {
     event.preventDefault()
     const phoneInput = event.currentTarget.elements.namedItem('phone')
@@ -541,26 +583,63 @@ function App() {
 
       <main>
         <div className="hero-scroll" ref={heroRef}>
-        <section className="hero" id="home">
-          <motion.div className="hero-image-wrap" style={{ scale: heroImageScale }}>
-            <SafeImage image="photo-1519741497674-611481863552" alt="Romantic candlelit wedding celebration beneath a canopy of flowers" className="hero-image" width={2200} />
-          </motion.div>
+        <section className="hero" id="home" aria-roledescription="carousel" aria-label="Vedanta event highlights">
+          <div className="hero-image-wrap">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={heroSlides[activeHero].image}
+                className="hero-slide-image"
+                style={{ scale: heroImageScale }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.65 }}
+              >
+                <SafeImage image={heroSlides[activeHero].image} alt={heroSlides[activeHero].alt} className="hero-image" width={2200} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
           <div className="hero-shade" />
           <div className="hero-content">
-            <motion.div style={{ y: heroTextY, opacity: heroTextOpacity }} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
-              <span className="eyebrow hero-eyebrow"><i /> Thoughtfully imagined. Beautifully remembered.</span>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeHero}
+                style={{ y: heroTextY, opacity: heroTextOpacity }}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45 }}
+              >
+              <span className="eyebrow hero-eyebrow"><i /> {heroSlides[activeHero].eyebrow}</span>
               <h1>
-                <span className="headline-line"><span>Crafting</span></span>
-                <span className="headline-line"><span><em>timeless</em> celebrations.</span></span>
+                <span className="headline-line"><span>{heroSlides[activeHero].heading}</span></span>
+                <span className="headline-line"><span><em>{heroSlides[activeHero].accent}</em></span></span>
               </h1>
-              <p>Meaningful moments, artfully brought to life. We create gatherings that feel unmistakably, wonderfully yours.</p>
+              <p>{heroSlides[activeHero].copy}</p>
               <div className="hero-actions">
                 <a className="button button-gold" href="#portfolio">Explore our work <ArrowUpRight size={16} /></a>
                 <a className="button button-outline" href="#inquiry">Plan your event <ArrowRight size={16} /></a>
               </div>
-            </motion.div>
+              </motion.div>
+            </AnimatePresence>
           </div>
-          <div className="hero-caption"><span>01 — 04</span><i /> An occasion worth remembering</div>
+          <div className="hero-carousel-controls" aria-label="Choose a featured celebration">
+            <button type="button" onClick={() => navigateHero(-1)} aria-label="Previous featured celebration"><ArrowLeft size={16} /></button>
+            <div className="hero-carousel-dots">
+              {heroSlides.map((slide, index) => (
+                <button
+                  type="button"
+                  key={slide.image}
+                  className={index === activeHero ? 'active' : ''}
+                  aria-label={`Show featured celebration ${index + 1}`}
+                  aria-current={index === activeHero ? 'true' : undefined}
+                  onClick={() => setActiveHero(index)}
+                />
+              ))}
+            </div>
+            <button type="button" onClick={() => navigateHero(1)} aria-label="Next featured celebration"><ArrowRight size={16} /></button>
+          </div>
+          <div className="hero-caption"><span>0{activeHero + 1} — 0{heroSlides.length}</span><i /> {heroSlides[activeHero].caption}</div>
           <a className="scroll-cue" href="#services" aria-label="Scroll to explore"><span>Scroll to discover</span><ArrowDown size={15} /></a>
           <span className="hero-side-note">MADE WITH MEANING · VEDANTA EVENTS</span>
         </section>
